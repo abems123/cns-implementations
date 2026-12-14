@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>CNS 02 • Cryptography practice</title>
+<style>
+:root{--ink:#162f32;--muted:#516968;--pale:#f2f5f2;--white:#fff;--line:#d6e0dc;--teal:#126955;--deep:#113e39;--mint:#c8f590;--mono:ui-monospace,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--pale);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:hover{color:var(--teal)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #65a997;outline-offset:3px}
+[hidden]{display:none!important}
+.frame{width:min(1160px,93%);margin:auto}
+header{background:#102f30;color:#f7fcfa}
+.bar,.brand,.tabs,.head,.tools,.answerline,.row,.foot,.searchline{display:flex;align-items:center}
+.bar{min-height:75px;gap:32px}
+.brand{gap:12px;font-size:19px;font-weight:720;letter-spacing:-.4px}
+.brand svg{color:var(--mint)}
+.brand small,.local,.eyebrow,.group,.valueLabel,.ref,.badge,.number{font:600 11px/1.35 var(--mono);letter-spacing:1.15px;text-transform:uppercase}
+.brand small{border:1px solid #638381;padding:3px 7px;border-radius:6px;color:#d9ebe7}
+.tabs{align-self:stretch;gap:22px}
+.tabs button{color:#bbd0cf;font-weight:600;font-size:15px;position:relative;padding:0 6px}
+.tabs button[aria-pressed=true],.tabs button:hover{color:#fff}
+.tabs button[aria-pressed=true]:after{content:'';position:absolute;bottom:0;background:var(--mint);height:3px;left:2px;right:2px}
+.local{display:flex;align-items:center;gap:8px;margin-left:auto;color:#d6e9e3}
+.local:before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:var(--mint)}
+main{padding-top:32px}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:30px}
+#navigation{padding:0 10px 0 0}
+.group{margin:22px 0 6px 11px;color:var(--muted)}
+.group:first-child{margin-top:5px}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 10px;border-radius:8px;font-size:15px;font-weight:550;line-height:1.45}
+.number{color:#6c8380;font-size:11px;letter-spacing:.3px}
+.navitem:hover{background:#e8eeea}
+.navitem[aria-current=true]{color:#145442;background:#d6eae1;font-weight:700}
+.navitem[aria-current=true] .number{color:#17624f}
+#mobileTopic{display:none}
+.head,.row,.foot,.searchline{justify-content:space-between;gap:14px}
+.eyebrow,.ref{color:var(--teal)}
+.ref{white-space:nowrap;letter-spacing:.4px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,39px);line-height:1.14;letter-spacing:-1.2px;margin:9px 0 8px;font-weight:720}
+.subtitle{color:var(--muted);max-width:760px;margin-bottom:22px}
+.panel,details{background:var(--white);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.panel{box-shadow:0 4px 13px #1c3e3805}
+.pad{padding:23px 26px 26px}
+h2{font-size:18px;letter-spacing:-.35px}
+.tools{gap:19px;flex-shrink:0}
+.tools button,.link{font-weight:620;font-size:14px;color:var(--teal)}
+.tools button:hover,.link:hover{text-decoration:underline}
+.tools button:first-child{color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:15px;margin-top:16px}
+label{min-width:0}
+label>span{display:flex;gap:8px;align-items:baseline;color:var(--muted);font-size:14px;margin-bottom:7px;line-height:1.3}
+label b{color:var(--ink);font:700 16px var(--mono)}
+input,select{width:100%;border-radius:8px;border:1px solid #b9cac5;background:#fbfcfb;min-height:47px;padding:10px 12px}
+.fields input{font:600 20px/1.3 var(--mono);min-height:52px}
+input:focus{border-color:var(--teal);background:white}
+input[aria-invalid=true]{border-color:#b45532}
+input::placeholder{font-weight:400;font-size:15px;color:#6b8079}
+#answer{position:relative;isolation:isolate;padding:23px 26px;background:var(--deep);color:#fff;display:flex;flex-direction:column;justify-content:center;min-height:144px;overflow:hidden}
+#answer svg{position:absolute;z-index:-1;right:-10px;top:50%;transform:translateY(-50%);width:260px;max-width:42%;opacity:.25}
+.valueLabel{color:#cee1d7;letter-spacing:1.2px;margin-bottom:5px}
+#result{font:650 clamp(32px,4.2vw,52px)/1.22 var(--mono);letter-spacing:-1.6px;color:var(--mint);overflow-wrap:anywhere}
+#answer[data-state=wait] #result,#answer[data-state=error] #result{font-family:inherit;font-weight:600;font-size:21px;letter-spacing:0;line-height:1.45;max-width:650px}
+#answer[data-state=wait] #result{color:white}
+#answer[data-state=error] #result,#answer[data-state=no] #result{color:#ffd4ab}
+#detail{font-size:15px;color:#d8eae5;margin-top:4px;overflow-wrap:anywhere}
+details{margin-top:16px}
+summary{list-style:none;padding:18px 24px;cursor:pointer;display:flex;gap:10px;align-items:center;font-size:16px;font-weight:650}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font:500 24px/1 var(--mono);color:var(--teal);margin-left:auto}
+details[open] summary:after{content:'−'}
+summary:hover{color:var(--teal)}
+#steps{margin:0;padding:0 24px 12px;list-style:none;counter-reset:step}
+#steps li{border-top:1px solid #e6ece9;display:grid;grid-template-columns:24px minmax(100px,.8fr) minmax(140px,1.3fr);gap:10px;font-size:14px;align-items:center;padding:11px 0;counter-increment:step}
+#steps li:before{content:counter(step);border-radius:50%;background:#e8f4ee;color:#176350;display:grid;place-items:center;width:22px;height:22px;font:600 12px var(--mono)}
+#steps li span{color:var(--muted)}
+#steps li code{font:600 15px/1.4 var(--mono);overflow-wrap:anywhere}
+.foot{margin-top:16px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted)}
+footer{margin-top:36px;border-top:1px solid var(--line);padding:17px 0 26px;color:var(--muted);font-size:13px}
+#review{max-width:940px;margin:auto}
+.searchline{margin:20px 0 18px;gap:12px}
+#filter{width:210px}
+#found{margin:12px 0;font-size:14px;color:var(--muted)}
+#cards details{margin-top:10px;border-radius:12px}
+#cards summary{display:grid;grid-template-columns:185px 1fr 18px;font-size:16px;font-weight:600;padding:18px 21px;gap:20px}
+#cards summary span:first-child{font-size:14px;font-weight:650;color:var(--teal)}
+.body{border-top:1px solid #e1ece6;padding:17px 22px 20px}
+.body p{margin:0 0 8px;max-width:780px}
+.body p:nth-child(2){color:var(--muted)}
+.badge{color:var(--teal);letter-spacing:.3px}
+@media(max-width:930px){
+.layout{grid-template-columns:1fr;gap:16px}
+#navigation{display:none}
+#mobileTopic{display:block;width:100%;font-weight:600}
+.bar{gap:18px}
+main{padding-top:20px}
+}
+@media(max-width:650px){
+.frame{width:92%}.bar{flex-wrap:wrap;gap:8px;padding-top:13px}.brand{font-size:17px}.brand small{font-size:10px}.local{font-size:10px}
+.tabs{flex-basis:100%;order:3;gap:18px;height:41px}.tabs button{padding:0 3px}
+.pad,#answer{padding:18px}
+.fields{grid-template-columns:repeat(min(2,var(--cols)),minmax(0,1fr));gap:12px}
+label>span{font-size:13px;flex-wrap:wrap;gap:4px 8px}
+.fields label{display:flex;flex-direction:column;justify-content:flex-end}
+h1{margin-top:8px}.subtitle{font-size:15px;margin-bottom:16px}
+.tools{gap:12px}.tools button{font-size:13px}.row{flex-wrap:wrap;gap:5px}
+#answer{min-height:131px}#answer svg{max-width:45%;opacity:.16}
+#steps{padding:0 16px 9px}#steps li{grid-template-columns:24px minmax(0,1fr);gap:3px 7px}#steps li code{grid-column:2}
+summary{padding:16px}
+#cards summary{grid-template-columns:1fr 18px;gap:6px;padding:15px}
+#cards summary span:first-child{grid-column:1}
+#cards summary span:nth-child(2){grid-column:1}
+#cards summary:after{grid-column:2;grid-row:1/3}
+.searchline{flex-wrap:wrap}#filter{width:100%}.body{padding:15px}
+.ref,.eyebrow{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="frame bar">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><rect x="3" y="3" width="17" height="17" rx="5"/><rect x="12" y="12" width="17" height="17" rx="5"/><path d="M22 4h6v6M4 22v6h6"/></svg>CNS practice <small>Set 02</small></div>
+<nav class="tabs" aria-label="View"><button id="practiceTab" aria-pressed="true">Exercises</button><button id="reviewTab" aria-pressed="false">Concept review</button></nav>
+<div class="local">Offline</div>
+</div></header>
+<main class="frame">
+<section class="layout" id="practice">
+<nav id="navigation" aria-label="Exercises"></nav>
+<select id="mobileTopic" aria-label="Choose an exercise"></select>
+<article>
+<div class="head"><span class="eyebrow" id="counter"></span><span class="ref" id="source"></span></div>
+<h1 id="title"></h1><p class="subtitle" id="hint"></p>
+<div class="panel">
+<div class="pad">
+<div class="row"><h2 id="valuesTitle">Example values</h2><div class="tools"><button id="clear">Clear fields</button><button id="reset">Load example</button></div></div>
+<div class="fields" id="inputs"></div>
+</div>
+<div id="answer" role="status" aria-live="polite" aria-atomic="true">
+<svg viewBox="0 0 280 200" stroke="#bcefb0" stroke-width="1.1" fill="none" aria-hidden="true"><g id="motif"></g></svg>
+<div class="valueLabel" id="outLabel"></div><div id="result"></div><p id="detail"></p>
+</div>
+</div>
+<details id="math" open><summary>How it works</summary><ol id="steps"></ol></details>
+<div class="foot"><p class="note" id="scope"></p><button class="link" id="related">Review this topic →</button></div>
+</article>
+</section>
+<section id="review" hidden>
+<div class="eyebrow">Parts 4 and 5 · Topics 5–7</div>
+<h1>Concept review</h1>
+<p class="subtitle">Choose a question to check your answer. Each card points to the slide numbers printed in the course notes.</p>
+<div class="searchline"><input id="search" type="search" placeholder="Search a topic, e.g. timing or OAEP" aria-label="Search concept cards" autocomplete="off"><select id="filter" aria-label="Filter by topic"><option>All topics</option></select></div>
+<div class="row"><p id="found" role="status"></p><button id="expand" class="link">Show answers</button></div>
+<div id="cards"></div>
+</section>
+<footer>Computer- en netwerkbeveiliging · 2026–27 &nbsp; / &nbsp; Asymmetric encryption and key distribution &nbsp; / &nbsp; Classroom examples only</footer>
+</main>
+<noscript>Enable JavaScript in your browser to use the offline worksheets.</noscript>
+<script>
+'use strict';
+const sheets=[{"id": "rsa", "group": "RSA", "name": "RSA decryption", "source": "Part 4 · 17, 26", "hint": "Use the private exponent d supplied in the exercise.", "inputs": [["n", 187, "Modulus"], ["d", 23, "Private exponent"], ["c", 11, "Ciphertext"]], "out": "Message M"}, {"id": "rsa-encrypt", "group": "RSA", "name": "RSA encryption", "source": "Part 4 · 17, 24", "hint": "Represent the message as a single number smaller than n.", "inputs": [["n", 187, "Modulus"], ["e", 7, "Public exponent"], ["m", 88, "Message"]], "out": "Ciphertext C"}, {"id": "keypair", "group": "RSA", "name": "RSA key generation", "source": "Part 4 · 21–22, 41", "hint": "Choose two different odd primes and a public exponent for the course formula.", "inputs": [["p", 17, "First prime"], ["q", 11, "Second prime"], ["e", 7, "Public exponent"]], "out": "Private exponent d"}, {"id": "power", "group": "RSA", "name": "Modular powers", "source": "Part 4 · 29–34", "hint": "Compute a power and keep only the remainder at each step.", "inputs": [["base", 7, "Base"], ["exponent", 21, "Exponent"], ["modulus", 127, "Modulus"]], "out": "Remainder"}, {"id": "elgamal", "group": "ElGamal", "name": "ElGamal decryption", "source": "Part 4 · 60–61, 65", "hint": "Xₐ is the receiver’s private exponent. The ciphertext is the pair (C₁, C₂).", "inputs": [["q", 19, "Prime"], ["x", 5, "Private exponent Xₐ"], ["c1", 11, "First component"], ["c2", 5, "Second component"]], "out": "Message M"}, {"id": "elgamal-encrypt", "group": "ElGamal", "name": "ElGamal encryption", "source": "Part 4 · 60–63", "hint": "This example calculates the receiver’s public value first. Use the exercise’s value of k.", "inputs": [["q", 19, "Prime"], ["alpha", 10, "Generator α"], ["x", 5, "Private exponent Xₐ"], ["m", 17, "Message"], ["k", 6, "One-time exponent"]], "out": "Ciphertext (C₁, C₂)"}, {"id": "dsa", "group": "Signatures", "name": "DSA verification", "source": "Part 4 · 74–76", "hint": "Check a public signature (r, s). Here z is the small integer representing the message digest.", "inputs": [["p", 23, "Prime"], ["q", 11, "Subgroup order"], ["g", 4, "Generator"], ["y", 18, "Public value"], ["z", 4, "Digest integer"], ["r", 2, "Signature r"], ["s", 9, "Signature s"]], "out": "Signature check"}, {"id": "pss", "group": "Signatures", "name": "RSA-PSS verification", "source": "Part 4 · 77–80", "hint": "This signature was made for “Meet at 10:00.” Try changing one character or adding a space.", "inputs": [["message", "Meet at 10:00.", "Text to verify"]], "out": "Signature check"}, {"id": "dh", "group": "Key distribution", "name": "Diffie–Hellman", "source": "Part 5 · 23–24", "hint": "Play both sides of the exchange. Alice chooses a and Bob chooses b.", "inputs": [["q", 23, "Prime"], ["alpha", 5, "Generator α"], ["a", 6, "Alice’s exponent"], ["b", 15, "Bob’s exponent"]], "out": "Shared value K"}, {"id": "kdc", "group": "Key distribution", "name": "KDC key counts", "source": "Part 5 · 14–19", "hint": "Compare long-term keys for all pairs with one master key per user at a single KDC.", "inputs": [["users", 10, "Number of users"]], "out": "Pairwise keys / KDC keys"}], notes=[["RSA", "Brute force", "4 · 49–50", "What makes exhaustive search impractical?", "The number of possible keys. Each extra bit in an ideal key space doubles the possibilities. Comparing RSA and symmetric encryption by bit count alone is misleading.", "Compare the estimated effort for the best known methods, since factoring also matters for RSA."], ["RSA", "Factoring and key size", "4 · 51–53", "Why are small classroom numbers unsuitable for protecting data?", "RSA relies on the difficulty of recovering the private operation from public information. Tiny examples make the arithmetic visible and lack that protection.", "Use a maintained cryptographic library for key generation. It handles prime selection and parameter checks."], ["RSA", "Public and private exponents", "4 · 36–38, 53", "Are e and d interchangeable choices for speeding up RSA?", "The public exponent e is visible. The private exponent d must remain secret. An unusually short d can undermine security, and a small e does not make raw RSA a safe encoding.", "Use standard key generation and an appropriate encoding. For the class exercise, e = 7 and d = 23 have different roles."], ["RSA", "Timing and blinding", "4 · 54–55", "What can leak even when a private calculation returns the right answer?", "Its running time can depend on secret values. That makes timing a side channel, separate from the mathematical result.", "Constant-time implementations reduce secret-dependent timing. RSA blinding randomizes the internal calculation while preserving the answer."], ["RSA", "Chosen ciphertext and OAEP", "4 · 56–57", "Why does the course distinguish textbook RSA from RSA-OAEP?", "Textbook RSA has mathematical structure that makes it unsuitable as a complete encryption scheme. A chosen-ciphertext attack concerns what can be learned when a decryption service processes selected ciphertexts.", "OAEP adds randomized encoding for encryption. Implementations must also avoid revealing different reasons for decryption failure."], ["ElGamal", "Fresh randomness", "4 · 60–61, 67", "Which value changes for each ElGamal encryption?", "The sender chooses a fresh exponent k. The receiver’s long-term public key can remain the same. Repeated randomness can reveal relationships between plaintexts.", "Distinguish the one-time k from the long-term private exponent Xₐ. The fixed k here only reproduces slide 63."], ["ElGamal", "Discrete logarithms", "4 · 68–69, 5 · 24", "What hard problem connects ElGamal and Diffie–Hellman?", "Computing a modular power is efficient. Reversing it to find the exponent is the discrete logarithm problem. Suitable group parameters make that problem hard.", "Use standardized groups for real applications. A prime modulus alone does not guarantee a suitable group."], ["Signatures", "Authenticity and privacy", "4 · 8–11, 70–72", "Does signing a message hide its contents?", "No. A signature lets a verifier check the signed bytes against a public key. Encryption addresses confidentiality.", "The verifier still needs a reason to trust that the public key belongs to the claimed signer."], ["Signatures", "DSA nonce", "4 · 74–76", "Which DSA value must be kept secret and unique per signing operation?", "The signing nonce k. Exposing or repeating it can compromise the long-term signing key. The public signature is the pair (r, s).", "The verifier uses the public key and the digest. It does not need the signing nonce."], ["Signatures", "RSA-PSS and MGF1", "4 · 77–80", "Why can two valid PSS signatures for the same text differ?", "PSS normally uses a fresh salt when encoding the message. MGF1 generates the required length of mask from a hash. Verification checks the encoding and the message together.", "PSS is for signatures. OAEP is for encryption. A PSS salt does not have the secrecy requirement of a DSA nonce."], ["Key distribution", "Master and session keys", "5 · 14–17", "How does a KDC know a user’s master key?", "The setup assumes each user already shares a long-term master key with the key distribution center. That initial relationship has to be established securely during enrollment.", "The KDC uses existing master keys to distribute temporary session keys. The session key protects the conversation."], ["Key distribution", "Hierarchy of KDCs", "5 · 18–19", "How can two users in different local networks get a session key?", "Local KDCs have established trust relationships through a higher-level KDC. The hierarchy coordinates distribution across networks.", "Each user can keep one local master-key relationship. Trust between centers still needs to be established."], ["Key distribution", "Man in the middle", "5 · 21–25", "If two computations give equal Diffie–Hellman values, what is still missing?", "The arithmetic alone does not establish a peer’s identity. An unauthenticated exchange can involve an intermediary instead of the intended peer.", "Bind the exchange to authenticated identities, for example through a signed exchange with validated certificates."], ["Key distribution", "Public key substitution", "5 · 28–33", "Does announcing a public key prove who owns it?", "No. A public announcement makes a key available. It gives no independent proof of ownership. A directory also depends on the integrity of its registrations and responses.", "An authenticated directory, public-key authority or certificate provides a way to verify a key binding."], ["Key distribution", "Certificates and trust", "5 · 35–40", "How does the verifier decide whether to trust a certificate?", "A certificate binds an identity to a public key under an issuer’s signature. A verifier checks the chain to a trusted authority, the expected identity, permitted purpose and validity.", "A correct signature alone is insufficient if the expected identity differs or the issuer is untrusted."], ["Key distribution", "Revocation", "5 · 41", "Can a certificate become unacceptable before it expires?", "Yes. A certificate authority can revoke it, for example when the owner’s private key is compromised. A certificate revocation list records revoked certificates.", "Expiration and revocation answer different questions. One checks the time window and the other checks whether trust was withdrawn."], ["Key distribution", "Freshness", "5 · 17, 33", "How does a nonce help distinguish a current reply from an old one?", "A fresh value links a protected reply to the request that prompted it. Authenticity by itself does not prove a reply belongs to the current exchange.", "The party that made the request checks that the protected response includes the expected fresh value."]], pss={"message": "Meet at 10:00.", "public_key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArfJGJopSbigOXHTv7GUHSlYmi1q0Ajg+mSOVLrusFe9fWzTVfj8BIO+BHQdNvfZAfqrzCbCSevrpiK9HqDctr2vhIXqNPFpNAsB5WBjcQerkUQ78wEC+oRsYkHiefRJFjlWzLBh5lXGSKkKHZkc1ktLQHbYK9V8u4709IL9c+mnPasFiSgPDrhhf6bzZy1dxzXu8NPErKjqpyzl6zA2diLOw31rYIl39UW2xtBBAucwDZ4oSr935mA4esj9rP7YnGc3sdgMSquhZmwwd1AXsKpPle4Nc0R4Xih101ZDg8VLXR73MtAwOUAGAgupMfgmx62pp3Fiel25ru86lb+yLcwIDAQAB", "signature": "cfypE/NoeSdV+hslgFLdSvnkU9HaKDDDPjZ1jOhzQmKfGpSEhC2dhQNBXrozZpTTR77XWbdS9FZRannenYJmajUDTQ+UGxPHUww7P85shmZyBVVGou4NhHcRLBn17jIN6qj2vD5hmJ58l/FAam3w6ORuMMIw5N8RrV+PicsTHW26k2SsqhLUf7taVnMNgCmcgSEPIGilyo6smCfC/qelPZYXUD2zvrcgeSr2ZhXkGVNTYPTxtbqVRGB4QyaeoaOY/qcsceX+bqFylp5pkQOd6w2R16rfHwfogSdx+3Hs/TxTXpWL6F4Zr9LxPRh9t0av2foaSxjfLAwIC6fNU4tgZw=="};
+const $=id=>document.getElementById(id);
+function el(tag,txt,cls){const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cls)node.className=cls;return node}
+function on(id,fn){$(id).addEventListener('click',fn)}
+const groups=[...new Set(sheets.map(s=>s.group))];
+const num=i=>String(i+1).padStart(2,'0');
+let active=0, revision=0;
+const drafts=sheets.map(s=>s.inputs.map(v=>String(v[1])));
+for(let i=0;i<18;i++){
+ const shape=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ for(const [k,v] of Object.entries({x:77+i*1.1,y:25+i*1.1,width:150-2.2*i,height:150-2.2*i,rx:23,transform:'rotate('+(i*5+5)+' 152 100)'}))shape.setAttribute(k,v);
+ $('motif').append(shape)
+}
+for(const group of groups){
+ $('navigation').append(el('div',group,'group'));
+ $('filter').append(new Option(group,group));
+ const optGroup=el('optgroup');optGroup.label=group;
+ sheets.forEach((s,i)=>{
+  if(s.group!==group)return;
+  const btn=el('button',undefined,'navitem');btn.id='nav-'+i;
+  btn.append(el('span',num(i),'number'),el('span',s.name));
+  btn.onclick=()=>load(i);
+  $('navigation').append(btn);optGroup.append(new Option(num(i)+'   '+s.name,i));
+ });
+ $('mobileTopic').append(optGroup);
+}
+$('mobileTopic').onchange=event=>load(Number(event.target.value));
+function load(i){
+ active=i;
+ const s=sheets[i];
+ sheets.forEach((row,j)=>$('nav-'+j).setAttribute('aria-current',j===i?'true':'false'));
+ $('mobileTopic').value=i;$('counter').textContent='Exercise '+num(i)+' / '+sheets.length;
+ $('title').textContent=s.name;$('source').textContent=s.source;$('hint').textContent=s.hint;
+ $('scope').textContent=s.id==='pss'?'Only the built-in public key and signature are used.':'Use small classroom numbers up to 999,999. Keep real keys private.';
+ $('inputs').replaceChildren();$('inputs').style.setProperty('--cols',s.inputs.length===5?3:Math.min(4,s.inputs.length));
+ s.inputs.forEach(([key,example,description],j)=>{
+   const label=el('label'), title=el('span'), input=el('input');
+   if(typeof example==='number'){
+     title.append(el('b',key),document.createTextNode(description));
+     input.inputMode='numeric';input.placeholder=key;
+   }else{title.textContent=description;input.placeholder='Type the practice text';input.maxLength=1000}
+   input.autocomplete='off';input.spellcheck=false;input.id='field-'+key;
+   input.value=drafts[i][j];input.addEventListener('input',()=>{drafts[i][j]=input.value;update()});
+   input.addEventListener('focus',()=>input.select());
+   label.append(title,input);$('inputs').append(label)
+ });
+ update()
+}
+on('clear',()=>{drafts[active]=sheets[active].inputs.map(()=> '');load(active);$('inputs').querySelector('input').focus()});
+on('reset',()=>{drafts[active]=sheets[active].inputs.map(v=>String(v[1]));load(active)});
+function view(review,topic='All topics'){
+ $('practice').hidden=review;$('review').hidden=!review;
+ $('practiceTab').setAttribute('aria-pressed',String(!review));$('reviewTab').setAttribute('aria-pressed',String(review));
+ if(review){$('filter').value=topic;$('search').value='';showCards()}
+ window.scrollTo(0,0)
+}
+on('practiceTab',()=>view(false));on('reviewTab',()=>view(true));on('related',()=>view(true,sheets[active].group));
+function showCards(){
+ const filter=$('filter').value, q=$('search').value.trim().toLowerCase();
+ const found=notes.filter(x=>(filter==='All topics'||x[0]===filter)&&x.join(' ').toLowerCase().includes(q));
+ $('found').textContent=found.length?found.length+' of '+notes.length+' questions':'No matches. Try another term or choose All topics.';
+ $('cards').replaceChildren();$('expand').hidden=!found.length;
+ for(const [group,topic,slides,question,a,b] of found){
+  const card=el('details'),head=el('summary'),body=el('div',undefined,'body');
+  head.append(el('span',topic),el('span',question));
+  body.append(el('p',a),el('p',b),el('span',group+'   /   Part '+slides,'badge'));
+  card.append(head,body);card.ontoggle=expandText;$('cards').append(card)
+ }
+ expandText()
+}
+function expandText(){$('expand').textContent=$('cards').querySelector('details:not([open])')?'Show answers':'Hide answers'}
+on('expand',()=>{const state=!!$('cards').querySelector('details:not([open])');for(const c of $('cards').children)c.open=state;expandText()});
+$('filter').onchange=showCards;$('search').oninput=showCards;
+function requireValue(ok,msg,field){
+ if(!ok){const err=new Error(msg);err.field=field;throw err}
+}
+function within(value,low,high,key){
+ requireValue(value>=low&&value<=high,key+' must be between '+low+' and '+high+'.',key)
+}
+function prime(n,key){
+ requireValue(n>=2,key+' must be prime.',key);
+ for(let i=2;i*i<=n;i++)requireValue(n%i!==0,key+' must be prime.',key);
+}
+function power(a,b,n){
+ let r=1;a%=n;
+ while(b){if(b%2===1)r=(r*a)%n;a=(a*a)%n;b=Math.floor(b/2)}
+ return r
+}
+function inverse(a,n){
+ let r=n, rem=a%n, u=0, v=1;
+ while(rem!==0){const t=Math.floor(r/rem);[r,rem]=[rem,r-t*rem];[u,v]=[v,u-t*v]}
+ requireValue(r===1,'Choose an e coprime to (p − 1)(q − 1).','e');
+ return (u%n+n)%n
+}
+const unpack=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+let publicKey;
+async function work(id,t){
+ const {n,d,e,c,m,p,q,base,exponent,modulus,alpha,x,k,c1,c2,a,b,users,g,y,z,r,s,message}=t;
+ const steps=[];
+ const line=(name,value)=>steps.push([name,value]);
+ const result=(answer,extra='',state='ok')=>({answer,extra,state,steps});
+ const verdict=ok=>result(ok?'Valid':'Invalid',ok?'The signature matches the practice input.':'The signature does not match the practice input.',ok?'ok':'no');
+ switch(id){
+ case 'rsa':case 'rsa-encrypt':{
+   const decrypt=id==='rsa', input=decrypt?c:m, exp=decrypt?d:e;
+   within(n,3,999999,'n');within(exp,1,999999,decrypt?'d':'e');within(input,0,n-1,decrypt?'c':'m');
+   const out=power(input,exp,n);
+   line('Course formula',decrypt?'M = Cᵈ mod n':'C = Mᵉ mod n');
+   line('Substitute values',input+'^'+exp+' mod '+n+' = '+out);
+   return result(out,decrypt?'Using private exponent d = '+d+' and modulus n = '+n+'.':'Using public exponent e = '+e+' and modulus n = '+n+'.')
+ }
+ case 'keypair':{
+   prime(p,'p');prime(q,'q');
+   requireValue(p!==q&&Math.min(p,q)>2,'Choose two different odd primes.','q');
+   const nn=p*q, phi=(p-1)*(q-1);
+   requireValue(nn<=999999,'The product p × q must be at most 999,999.','q');
+   within(e,2,phi-1,'e');const dd=inverse(e,phi);
+   line('Modulus','n = '+p+' × '+q+' = '+nn);
+   line('Totient','φ(n) = '+(p-1)+' × '+(q-1)+' = '+phi);
+   line('Inverse check',e+' × '+dd+' mod '+phi+' = 1');
+   return result(dd,'Public (e, n) = ('+e+', '+nn+')  ·  Private (d, n) = ('+dd+', '+nn+')')
+ }
+ case 'power':{
+   within(modulus,2,999999,'modulus');
+   let total=1;line('Binary exponent',exponent+' = '+exponent.toString(2)+'₂');
+   for(const bit of exponent.toString(2)){
+    const prev=total;
+    total=total*total%modulus;
+    if(bit==='1')total=total*base%modulus;
+    line(bit==='1'?'Square and multiply':'Square',prev+'²'+(bit==='1'?' × '+base:'')+' mod '+modulus+' = '+total)
+   }
+   return result(total,base+'^'+exponent+' mod '+modulus)
+ }
+ case 'elgamal':case 'elgamal-encrypt':case 'dh':{
+   prime(q,'q');within(q,5,999999,'q');
+   if(id!=='elgamal')within(alpha,2,q-1,'alpha');
+   if(id==='dh'){
+     within(a,1,q-2,'a');within(b,1,q-2,'b');
+     const ya=power(alpha,a,q),yb=power(alpha,b,q),ka=power(yb,a,q),kb=power(ya,b,q);
+     line('Alice publishes','Yₐ = '+alpha+'^'+a+' mod '+q+' = '+ya);
+     line('Bob publishes','Yᵦ = '+alpha+'^'+b+' mod '+q+' = '+yb);
+     line('Alice computes',yb+'^'+a+' mod '+q+' = '+ka);
+     line('Bob computes',ya+'^'+b+' mod '+q+' = '+kb);
+     return result(ka,'Alice gets '+ka+' and Bob gets '+kb+'.')
+   }
+   within(x,1,q-2,'x');
+   if(id==='elgamal'){
+     within(c1,1,q-1,'c1');within(c2,1,q-1,'c2');
+     const key=power(c1,x,q),inv=inverse(key,q),out=c2*inv%q;
+     line('One-time multiplier','K = '+c1+'^'+x+' mod '+q+' = '+key);
+     line('Inverse check',key+' × '+inv+' mod '+q+' = 1');
+     line('Plaintext','M = '+c2+' × '+inv+' mod '+q+' = '+out);
+     return result(out,'Using private exponent x = '+x+' and prime q = '+q+'.')
+   }
+   within(m,1,q-1,'m');within(k,1,q-2,'k');
+   const yy=power(alpha,x,q), key=power(yy,k,q), first=power(alpha,k,q),second=key*m%q;
+   line('Public value','Yₐ = '+alpha+'^'+x+' mod '+q+' = '+yy);
+   line('One-time multiplier','K = '+yy+'^'+k+' mod '+q+' = '+key);
+   line('First component','C₁ = '+alpha+'^'+k+' mod '+q+' = '+first);
+   line('Second component','C₂ = '+key+' × '+m+' mod '+q+' = '+second);
+   return result('('+first+', '+second+')','Keep both numbers in this order.')
+ }
+ case 'dsa':{
+   prime(p,'p');prime(q,'q');requireValue((p-1)%q===0,'q must divide p − 1.','q');
+   within(g,2,p-1,'g');within(y,2,p-1,'y');
+   requireValue(power(g,q,p)===1,'g must belong to the subgroup of order q.','g');
+   requireValue(power(y,q,p)===1,'y must belong to the subgroup of order q.','y');
+   line('Signature range','1 ≤ r, s < '+q);
+   if(r<1||s<1||r>=q||s>=q)return verdict(false);
+   const w=inverse(s,q), u1=z*w%q,u2=r*w%q, v=(power(g,u1,p)*power(y,u2,p)%p)%q;
+   line('Inverse','w = '+s+'⁻¹ mod '+q+' = '+w);
+   line('Digest term','u₁ = '+z+' × '+w+' mod '+q+' = '+u1);
+   line('Signature term','u₂ = '+r+' × '+w+' mod '+q+' = '+u2);
+   line('Computed value','v = ('+g+'^'+u1+' × '+y+'^'+u2+' mod '+p+') mod '+q+' = '+v);
+   line('Compare with r',v+(v===r?' = ':' ≠ ')+r);
+   return verdict(v===r)
+ }
+ case 'pss':{
+   requireValue(globalThis.crypto&&crypto.subtle,'Open the downloaded file locally in Chrome or Edge for RSA-PSS.');
+   if(!publicKey)publicKey=crypto.subtle.importKey('spki',unpack(pss.public_key),{name:'RSA-PSS',hash:'SHA-256'},false,['verify']);
+   const bytes=new TextEncoder().encode(message);
+   const ok=await crypto.subtle.verify({name:'RSA-PSS',saltLength:32},await publicKey,unpack(pss.signature),bytes);
+   line('Text encoding',bytes.length+' UTF-8 bytes');
+   line('Signature scheme','RSA-PSS · SHA-256 · MGF1 · 32-byte salt');
+   line('Public key check',ok?'Signature matches':'Signature differs');
+   return verdict(ok)
+ }
+ case 'kdc':{
+   within(users,2,999999,'users');
+   const count=users*(users-1)/2;
+   line('Unordered pairs',users+' × '+(users-1)+' / 2 = '+count);
+   line('Master keys',users+' × 1 = '+users);
+   return result(count+' / '+users,'Only long-term keys are counted.')
+ }
+ }
+}
+function render(state,label,value,desc='',steps=[]){
+ $('answer').dataset.state=state;$('outLabel').textContent=label;$('result').textContent=value;
+ $('detail').textContent=desc;$('detail').hidden=!desc;$('math').hidden=steps.length===0;
+ $('steps').replaceChildren();for(const [title,calculation] of steps){
+  const item=el('li');item.append(el('span',title),el('code',calculation));$('steps').append(item)
+ }
+}
+async function update(){
+ const serial=++revision, sheet=sheets[active], input={}, missing=[];
+ const example=sheet.inputs.every((v,i)=>String(v[1])===drafts[active][i]);
+ $('valuesTitle').textContent=example?'Example values':'Practice values';
+ for(const node of $('inputs').querySelectorAll('input'))node.removeAttribute('aria-invalid');
+ try{
+  sheet.inputs.forEach(([key,ex,desc],i)=>{
+    const text=drafts[active][i];
+    if(typeof ex==='string'){if(!text)missing.push(key);else input[key]=text;return}
+    const value=text.trim();
+    if(value===''){missing.push(key);return}
+    requireValue(/^[0-9]{1,6}$/.test(value),key+' needs a nonnegative decimal integer of at most six digits.',key);
+    input[key]=Number(value)
+  });
+  if(missing.length){render('wait','Missing values','Still needed — '+missing.join(', '),'Enter the supplied practice values or load the example.');return}
+  if(sheet.id==='pss')render('wait','Signature check','Checking…');
+  const res=await work(sheet.id,input);
+  if(serial===revision)render(res.state,sheet.out,res.answer,res.extra,res.steps)
+ }catch(err){
+   if(serial!==revision)return;
+   if(err.field)$('field-'+err.field)?.setAttribute('aria-invalid','true');
+   render('error','Check the input',err.message)
+ }
+}
+load(0)
+</script>
+</body>
+</html>

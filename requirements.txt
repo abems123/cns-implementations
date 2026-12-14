@@ -1,2 +1,2 @@
-# Only needed for AES, DoubleAES and DES.
+# Used by AES, DoubleAES, DES and the Python RSA-PSS example.
 cryptography>=43

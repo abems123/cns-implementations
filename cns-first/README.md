@@ -16,12 +16,12 @@ Ciphers decrypt with the settings you supply. Hashes compute a digest or check a
 
 ## Run it in PowerShell or PyCharm
 
-1. Extract the ZIP. Open the folder containing `start.py` in PyCharm or a terminal. Use Python 3.10 or newer.
+1. Open the repository’s `cns-first` directory in PyCharm or a terminal. Use Python 3.10 or newer.
 2. Run the following commands with the same Python interpreter. Only AES, DoubleAES and DES need the dependency.
 3. Edit `start.py`, or copy a Python example below into a new file beside it. To use the classes in an existing project, copy the `cns_first` folder next to your script.
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -r ../requirements.txt
 python start.py
 ```
 
